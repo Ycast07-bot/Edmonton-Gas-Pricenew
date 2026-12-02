@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MGTS103 analysis of Edmonton regular gasoline prices, city comparisons and a short-term planning forecast.">
+<title>Edmonton Gas Prices | MGTS103 Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f6f5;--panel:#fff;--ink:#142421;--muted:#61716d;--line:#dce5e1;--teal:#087f70;--teal2:#dff3ed;--gold:#c47b19;--blue:#4566a8;--red:#b34d43;--shadow:0 12px 35px rgba(22,54,46,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#102f2b,#126b5d);color:#fff;padding:44px 20px 38px}
+.hero{max-width:1120px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800;color:#a8e5d4}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.06;margin:12px 0;max-width:850px;letter-spacing:-.04em}
+header p{max-width:760px;color:#d9eee8;margin:12px 0 0;font-size:1.06rem}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.pill{border:1px solid #ffffff55;border-radius:99px;padding:5px 11px;font-size:.8rem;color:#e6f6f1}
+main{max-width:1120px;margin:28px auto;padding:0 18px 60px}
+.notice{background:#fff5dc;border:1px solid #f0d99d;color:#5b4616;padding:14px 17px;border-radius:13px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 26px}
+.kpi,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.kpi{padding:17px}.kpi .label{font-size:.78rem;color:var(--muted);font-weight:700}.kpi .value{font-size:1.85rem;font-weight:850;letter-spacing:-.04em;margin:4px 0}.kpi small{color:var(--muted)}
+section{margin:30px 0}h2{font-size:1.55rem;letter-spacing:-.025em;margin:0 0 7px}h3{margin:0 0 7px;font-size:1.08rem}.intro{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:20px;min-width:0}.chart-wrap{height:310px;position:relative}.chart-wrap.tall{height:350px}
+.caption{font-size:.86rem;color:var(--muted);margin:12px 0 0}.insight{border-left:4px solid var(--teal);padding:10px 13px;background:#f0f8f5;border-radius:0 9px 9px 0;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+ul,ol{padding-left:22px}li{margin:5px 0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--teal2);color:#075b50;border-radius:7px;padding:3px 8px;font-size:.76rem;font-weight:800}
+.source-list a{color:#087f70;overflow-wrap:anywhere}.muted{color:var(--muted)}
+footer{background:#102f2b;color:#d9eee8;padding:26px 20px}footer div{max-width:1120px;margin:auto}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.grid,.two-col{grid-template-columns:1fr}.chart-wrap{height:280px}}
+@media(max-width:420px){.kpis{grid-template-columns:1fr 1fr}.kpi .value{font-size:1.45rem}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="eyebrow">MGTS103 · Data visualization & management recommendations</div>
+<h1>Edmonton gas prices: what changed, how we compare, and what drivers can plan for</h1>
+<p>A practical analysis of regular gasoline prices using published monthly city averages and a separate daily November price series. The goal is to turn price patterns into a sensible budgeting recommendation.</p>
+<div class="pills"><span class="pill">Regular unleaded</span><span class="pill">Cents per litre (¢/L)</span><span class="pill">Data through October 2026</span><span class="pill">November daily snapshot</span></div>
+</div></header>
+<main>
+<div class="notice"><strong>Data note:</strong> Monthly values are Statistics Canada city-average series (Table 18-10-0001-01), reproduced from a secondary data table that attributes them to Statistics Canada. The daily November series is a separate Natural Resources Canada survey-based series displayed by CultureAlberta. Monthly and daily measures are not mixed in the same chart. The latest official monthly reference period available for this build is October 2026. A November monthly official average was not yet available when this dashboard was prepared (December 2, 2026).</div>
+
+<div class="kpis">
+<div class="kpi"><div class="label">Edmonton · October 2026</div><div class="value">155.5¢</div><small>per litre, monthly average</small></div>
+<div class="kpi"><div class="label">Calgary · October 2026</div><div class="value">157.9¢</div><small>2.4¢ above Edmonton</small></div>
+<div class="kpi"><div class="label">Vancouver · October 2026</div><div class="value">206.9¢</div><small>51.4¢ above Edmonton</small></div>
+<div class="kpi"><div class="label">Edmonton · Nov 30, 2026</div><div class="value">113.6¢</div><small>daily survey estimate, separate series</small></div>
+</div>
+
+<section><h2>1. Edmonton monthly price trend</h2><p class="intro">Published monthly average retail prices for regular unleaded gasoline at self-service stations, November 2025 to October 2026.</p>
+<div class="card"><div class="chart-wrap tall"><canvas id="trend"></canvas></div><div class="insight" id="trendInsight"></div><p class="caption">Source: Statistics Canada Table 18-10-0001-01 series, reproduced in YCharts historical data. Monthly averages can smooth over rapid day-to-day changes.</p></div></section>
+
+<section><h2>2. How Edmonton compares with other cities</h2><p class="intro">Same month, same fuel type and same unit: October 2026.</p>
+<div class="grid"><div class="card"><div class="chart-wrap"><canvas id="cities"></canvas></div><p class="caption">Edmonton is lower than Calgary, Toronto and Vancouver in this four-city comparison.</p></div>
+<div class="card"><h3>October 2026 comparison</h3><table><thead><tr><th>City</th><th>¢/L</th><th>Difference vs Edmonton</th></tr></thead><tbody>
+<tr><td>Edmonton</td><td>155.5</td><td>—</td></tr><tr><td>Calgary</td><td>157.9</td><td>+2.4¢</td></tr><tr><td>Toronto</td><td>179.0</td><td>+23.5¢</td></tr><tr><td>Vancouver</td><td>206.9</td><td>+51.4¢</td></tr></tbody></table>
+<div class="insight">The gap is largest with Vancouver. This comparison describes city averages, not the price at every station or the cost for every driver.</div></div></div></section>
+
+<section><h2>3. November daily price movement</h2><p class="intro">A separate daily survey series shows the direction of prices during November. These observations should not be compared as if they were monthly Statistics Canada averages.</p>
+<div class="card"><div class="chart-wrap tall"><canvas id="nov"></canvas></div><div class="insight" id="novInsight"></div><p class="caption">Source: CultureAlberta's Edmonton daily price page, which identifies Natural Resources Canada as the source. Weekday survey values; not all calendar days are represented.</p></div></section>
+
+<section><h2>4. Forecast method test</h2><p class="intro">Three simple one-step-ahead methods were compared on the final three observed months (August–October 2026). The model with the lowest mean absolute deviation (MAD) is selected for a planning estimate.</p>
+<div class="grid"><div class="card"><div class="chart-wrap"><canvas id="forecastTest"></canvas></div></div>
+<div class="card"><h3>Holdout error and next-month estimate</h3><div id="forecastTable"></div><div class="insight" id="forecastInsight"></div><p class="caption">Methods: naïve (last value), 3-month moving average, and exponential smoothing (α = 0.30). Forecast is a simple baseline, not a guarantee.</p></div></div></section>
+
+<section><h2>5. What does a 60-litre fill-up cost?</h2><p class="intro">A practical translation of the October 2026 city averages into an illustrative 60-litre tank fill.</p>
+<div class="grid"><div class="card"><div class="chart-wrap"><canvas id="fillup"></canvas></div></div><div class="card"><h3>Estimated fill-up costs</h3><table><thead><tr><th>City</th><th>60 L cost</th></tr></thead><tbody><tr><td>Edmonton</td><td>$93.30</td></tr><tr><td>Calgary</td><td>$94.74</td></tr><tr><td>Toronto</td><td>$107.40</td></tr><tr><td>Vancouver</td><td>$124.14</td></tr></tbody></table><p class="caption">Calculation: price in cents per litre × 60 ÷ 100. Actual tank size, fuel volume purchased, station and pump price will differ.</p></div></div></section>
+
+<section><h2>Findings and recommendation</h2><div class="two-col">
+<div class="card"><span class="tag">What the data suggests</span><ul><li>Edmonton's monthly average moved substantially during the 12-month period, rising from 122.6¢/L in November 2025 to a peak of 172.9¢/L in May 2026, then easing to 155.5¢/L in October.</li><li>In October 2026, Edmonton was 2.4¢/L below Calgary, 23.5¢/L below Toronto and 51.4¢/L below Vancouver.</li><li>The separate November daily series declined from 132.8¢/L on November 10 to 113.6¢/L on November 30.</li><li>For the three-month holdout test, the naïve method had the lowest MAD of the three simple methods.</li></ul></div>
+<div class="card"><span class="tag">Recommended action</span><h3>Budget with a buffer; check prices before filling</h3><p>For short-term planning, use the selected simple forecast as a baseline rather than a promise. Keep a small per-litre buffer in the fuel budget because prices can move quickly. Before filling, compare nearby station prices and calculate the cost using the litres actually needed.</p><p><strong>Illustration:</strong> a 5¢/L difference on a 60-litre fill changes the bill by $3.00. A 10¢/L difference changes it by $6.00.</p><p class="muted">Do not claim the dashboard proves why prices fell. Explaining causes requires separate evidence about crude oil, wholesale prices, taxes, supply and demand.</p></div>
+</div></section>
+
+<section><h2>Data, preparation and limitations</h2><div class="card">
+<ul><li><strong>Monthly source:</strong> Statistics Canada Table 18-10-0001-01, regular unleaded gasoline at self-service stations, cents per litre. This build uses the latest 12 monthly Edmonton values available in the cited historical series (Nov 2025–Oct 2026) and October 2026 city comparisons.</li><li><strong>Daily source:</strong> CultureAlberta's Edmonton page, which attributes daily survey values to Natural Resources Canada. This is a different measurement series and is shown separately.</li><li><strong>Preparation:</strong> retained one fuel type (regular unleaded), one unit (¢/L), and matched the comparison month across cities. No values were interpolated. The selected published values contain no blank observations in the chart windows.</li><li><strong>Forecast validation:</strong> compared one-step-ahead predictions on Aug–Oct 2026. A three-month holdout is small, so error estimates are unstable.</li><li><strong>Limitations:</strong> city averages hide station-level variation; the daily series is weekday survey data; sources use different collection methods; the 60-litre tank is illustrative; forecasts cannot anticipate shocks or explain causes.</li></ul>
+</div></section>
+
+<section><h2>Project development record · six steps</h2><div class="card">
+<ol><li><strong>Generate requirements:</strong> question, audience, sources, variables, cleaning, chart purposes, analysis and checks were specified for this project.</li><li><strong>Confirm requirements:</strong> scope narrowed to Edmonton monthly trend, comparable city averages, a separate daily November series and a simple short-term forecast.</li><li><strong>Create visualizations and analysis:</strong> five charts, forecast calculations, interpretations and a recommendation are included in this dashboard.</li><li><strong>Independent AI review:</strong> the development review checked chart/data alignment, units, calculations, fair comparisons, unsupported causal claims and limitations. <strong>Before submission, have a second AI tool/model review this project and add its actual findings and fixes here.</strong> Do not claim a second review was completed until you do it.</li><li><strong>Publish:</strong> upload this file as <code>index.html</code> to a public GitHub repository and enable GitHub Pages from <code>main</code> / root. Test the published URL in a private browser window.</li><li><strong>Present:</strong> use the accompanying 7-minute script to explain the question, data, charts, analysis, recommendation, limitations and AI review process.</li></ol>
+</div></section>
+
+<section><h2>Sources</h2><div class="card source-list"><ol>
+<li><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101" target="_blank" rel="noopener">Statistics Canada · Table 18-10-0001-01: Monthly average retail prices for gasoline and fuel oil, by geography</a> — official table and methodology.</li>
+<li><a href="https://ycharts.com/indicators/edmonton_ab_average_retail_price_for_regular_unleaded_gasoline_at_self_service_filling_stations" target="_blank" rel="noopener">YCharts · Edmonton average retail price for regular unleaded gasoline</a> — historical values attributed to the Statistics Canada series.</li>
+<li><a href="https://www.culturealberta.com/tools/alberta-gas-prices/edmonton" target="_blank" rel="noopener">CultureAlberta · Edmonton gas prices</a> — daily survey series; page attributes source to Natural Resources Canada.</li>
+<li><a href="https://www.albertaradio.ca/post/alberta-gas-prices-2026-11-30" target="_blank" rel="noopener">Alberta Radio · Alberta gas prices, November 30, 2026</a> — supplementary local snapshot; not combined with the monthly series.</li>
+</ol><p class="caption">Accessed December 2, 2026. This project is an educational analysis and does not constitute financial advice or a live price guarantee.</p></div></section>
+</main>
+<footer><div><strong>MGTS103 · Edmonton Gas Prices</strong><br><span class="muted">Data visualization, analysis and management recommendation · Prepared December 2, 2026</span></div></footer>
+<script>
+const monthlyLabels=["Nov 25","Dec 25","Jan 26","Feb 26","Mar 26","Apr 26","May 26","Jun 26","Jul 26","Aug 26","Sep 26","Oct 26"];
+const edmonton=[122.6,112.4,118.9,118.5,151.2,161.6,172.9,154.6,162.5,160.3,162.5,155.5];
+const cityLabels=["Edmonton","Calgary","Toronto","Vancouver"], cityValues=[155.5,157.9,179.0,206.9];
+const novLabels=["Nov 10","Nov 11","Nov 12","Nov 13","Nov 16","Nov 17","Nov 18","Nov 19","Nov 20","Nov 23","Nov 24","Nov 25","Nov 26","Nov 27","Nov 30"];
+const novValues=[132.8,131.0,128.5,125.4,121.7,120.0,118.0,117.4,114.7,108.7,107.3,105.6,123.0,121.3,113.6];
+const colors={teal:"#087f70",gold:"#c47b19",blue:"#4566a8",red:"#b34d43",muted:"#61716d",grid:"#dce5e1"};
+Chart.defaults.color=colors.muted;Chart.defaults.borderColor=colors.grid;Chart.defaults.font.family="Inter, system-ui, sans-serif";
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}};
+function makeForecast(a,kind){let f=[],s=null;for(let i=0;i<a.length;i++){if(kind==="naive")f.push(i?a[i-1]:null);else if(kind==="ma3")f.push(i>=3?(a[i-1]+a[i-2]+a[i-3])/3:null);else if(i===0)f.push(null);else if(i===1){s=a[0];f.push(s)}else{s=.3*a[i-1]+.7*s;f.push(s)}}return f}
+const methods=[["Naïve","naive"],["3-month moving average","ma3"],["Exponential smoothing (α=.30)","es"]];
+const stats=methods.map(([name,key])=>{let f=makeForecast(edmonton,key),errs=[9,10,11].map(i=>edmonton[i]-f[i]),mad=errs.reduce((s,x)=>s+Math.abs(x),0)/3,mape=errs.reduce((s,x,j)=>s+Math.abs(x)/edmonton[9+j]*100,0)/3;let next=key==="naive"?edmonton.at(-1):key==="ma3"?(edmonton.at(-1)+edmonton.at(-2)+edmonton.at(-3))/3:.3*edmonton.at(-1)+.7*f.at(-1);return{name,key,f,mad,mape,next}});
+const best=[...stats].sort((a,b)=>a.mad-b.mad)[0];
+function chart(id,type,data,options={}){if(!window.Chart){document.getElementById(id).parentElement.innerHTML="<p>Charts need an internet connection to load Chart.js. The key figures and tables remain available on this page.</p>";return}new Chart(document.getElementById(id),{type,data,options:{...baseOpts,...options}})}
+chart("trend","line",{labels:monthlyLabels,datasets:[{label:"Edmonton regular gasoline (¢/L)",data:edmonton,borderColor:colors.teal,backgroundColor:"#087f7020",fill:true,tension:.25,pointRadius:3}]},{scales:{y:{title:{display:true,text:"Cents per litre"}}}});
+document.getElementById("trendInsight").textContent=`The monthly average rose from ${edmonton[0].toFixed(1)}¢/L in Nov 2025 to a peak of ${Math.max(...edmonton).toFixed(1)}¢/L in ${monthlyLabels[edmonton.indexOf(Math.max(...edmonton))]}, then eased to ${edmonton.at(-1).toFixed(1)}¢/L in Oct 2026.`;
+chart("cities","bar",{labels:cityLabels,datasets:[{label:"October 2026 average (¢/L)",data:cityValues,backgroundColor:[colors.teal,colors.gold,colors.blue,colors.red],borderRadius:7}]},{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:"Cents per litre"}}}});
+chart("nov","line",{labels:novLabels,datasets:[{label:"Edmonton daily survey (¢/L)",data:novValues,borderColor:colors.gold,backgroundColor:"#c47b1920",fill:true,tension:.2,pointRadius:3}]},{scales:{y:{title:{display:true,text:"Cents per litre"}}}});
+let drop=novValues[0]-novValues.at(-1);document.getElementById("novInsight").textContent=`In this separate daily survey series, the reported price moved from ${novValues[0].toFixed(1)}¢/L on Nov 10 to ${novValues.at(-1).toFixed(1)}¢/L on Nov 30, a decrease of ${drop.toFixed(1)}¢/L (${(drop/novValues[0]*100).toFixed(1)}%). There is a temporary increase on Nov 26, showing that the movement was not perfectly smooth.`;
+const holdLabels=["Aug 2026","Sep 2026","Oct 2026"];
+const datasets=[{label:"Actual",data:edmonton.slice(9),borderColor:colors.teal,backgroundColor:colors.teal}];
+stats.forEach((s,i)=>datasets.push({label:s.name,data:s.f.slice(9),borderColor:[colors.gold,colors.blue,colors.red][i],borderDash:[5,4],pointRadius:3}));
+chart("forecastTest","line",{labels:holdLabels,datasets},{scales:{y:{title:{display:true,text:"Cents per litre"}}}});
+document.getElementById("forecastTable").innerHTML="<table><thead><tr><th>Method</th><th>MAD</th><th>MAPE</th><th>Next estimate</th></tr></thead><tbody>"+stats.map(s=>`<tr><td>${s.name}${s.key===best.key?" ★":""}</td><td>${s.mad.toFixed(2)}</td><td>${s.mape.toFixed(2)}%</td><td>${s.next.toFixed(1)}¢</td></tr>`).join("")+"</tbody></table>";
+document.getElementById("forecastInsight").textContent=`Lowest holdout MAD: ${best.name} (${best.mad.toFixed(2)}¢/L). Its simple next-month baseline is ${best.next.toFixed(1)}¢/L. This is a mechanical estimate based on the recent series, not a prediction of sudden market changes.`;
+const fillCosts=cityValues.map(v=>v*.6);
+chart("fillup","bar",{labels:cityLabels,datasets:[{label:"Illustrative 60-litre fill ($)",data:fillCosts,backgroundColor:[colors.teal,colors.gold,colors.blue,colors.red],borderRadius:7}]},{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:"Canadian dollars"}}}});
+</script>
+</body></html>
